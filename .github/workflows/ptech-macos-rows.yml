@@ -1,0 +1,38 @@
+name: PTech macOS rows (hashes only)
+on:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: "Targets recompilables (vide = toutes sans needs)"
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  rows:
+    runs-on: macos-15-intel
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Doctor avant
+        run: python3 ptech/intel_doctor.py --runtime beta1 --json > doctor-before.json || test $? -eq 2
+      - name: Compiler recompilables, hashes seulement
+        env:
+          PTECH_TARGETS: ${{ inputs.targets }}
+        run: python3 ptech/ci_rows.py
+      - name: Doctor après
+        run: python3 ptech/intel_doctor.py --runtime beta1 --json > doctor-after.json || test $? -eq 2
+      - name: Garde-fou aucun binaire Apple
+        run: |
+          ! find . -name '*.ipsw' -o -name 'InstallAssistant*' -o -name 'Kernel_Debug_Kit*' | grep .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ptech-rows-hashes-logs
+          path: |
+            ptech-ci-report.json
+            doctor-before.json
+            doctor-after.json
+          if-no-files-found: error
