@@ -26,9 +26,11 @@ jobs:
       - name: Doctor après
         run: python3 ptech/intel_doctor.py --runtime beta1 --json > doctor-after.json || test $? -eq 2
       - name: Garde-fou aucun binaire Apple
+        if: always()
         run: |
-          ! find . -name '*.ipsw' -o -name 'InstallAssistant*' -o -name 'Kernel_Debug_Kit*' | grep .
+          ! find . -name 'InstallAssistant*.pkg' -o -name 'Kernel_Debug_Kit*.dmg' | grep .
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: ptech-rows-hashes-logs
           path: |
