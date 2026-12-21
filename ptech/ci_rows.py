@@ -37,6 +37,6 @@ def main():
         code,out=run([sys.executable,'-m','pytest','-q',test])
         report['made_on_mac_tests'].append({'test':test,'exit':code,'log_tail':out})
     report['doctor_after']=doctor()[1]
-    Path('ptech-ci-report.json').write_text(json.dumps(report,indent=1))
+    (TOP/'ptech-ci-report.json').write_text(json.dumps(report,indent=1))
     print('report ptech-ci-report.json targets',len(report['targets']))
 if __name__=='__main__': main()
