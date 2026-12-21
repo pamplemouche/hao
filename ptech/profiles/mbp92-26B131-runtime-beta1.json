@@ -1,0 +1,40 @@
+{
+ "schema": 1,
+ "name": "mbp92-26B131-runtime-beta1",
+ "explicit_beta": true,
+ "base_assembly": "profiles/mbp92-26B131.json",
+ "target": "mbp92",
+ "golden_build": "26B131",
+ "donor_build": "25G342",
+ "runtime": {
+  "tag": "v0.0.1-beta.1",
+  "commit": "497f12609b76",
+  "signed": false,
+  "release": "https://github.com/lythka/hao-runtime/releases/tag/v0.0.1-beta.1",
+  "hao_runtime": {
+   "file": "hao-runtime-26B131-497f12609b76-public.tar.gz",
+   "sha256": "d5b3f8dddb30cb289810624240411ae6d6a28448ed3597404fb92edfaacfbdc2",
+   "size": 4296658,
+   "payload_row_sha256": "2b0e8e4dc3475c3aa19f39351adc79db765c0be55709dd3c62cd26f05d5e0a5d",
+   "manifest_sha256": "c43760e3bbe18f0ac52cd7d2bb3a25284be52dc7487c09dd88408519eff0ba51",
+   "x86_cache_uuid": "262FA161F25B34F2B18BC7ED4369D620",
+   "store_path": "store/artifacts/hao-runtime-26B131-20261120-497f126-stock/payload",
+   "replaces_pin": "c5d0510"
+  },
+  "hao_runtime_fold_witness": {
+   "file": "hao-runtime-26B131-497f12609b76-fold-witness-public.tar.gz",
+   "sha256": "bbf6d6674ec20895a9fa7253973e9fd327b558d39ff16320f3b9a7f0fdd69070",
+   "size": 4295645,
+   "payload_row_sha256": "f1042efd24d37e9bd317ce04f0970823f7484b6c0186e2c2fd5ad15f8b96fad3",
+   "x86_cache_uuid": "31DA228748EF3350A12E097B4380DC8F",
+   "satisfies": [],
+   "note": "uuid matches neither hao_runtime_fold family B 31C0215A nor hao_runtime_fold_catalog E3E1E2C9; fold rows remain blockers"
+  }
+ },
+ "limits": [
+  "unsigned preview",
+  "recipes/boot with 497f126 unproven by PTech",
+  "fold rows still blocked",
+  "image not buildable on Intel Mac today"
+ ]
+}
