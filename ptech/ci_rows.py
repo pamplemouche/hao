@@ -26,8 +26,8 @@ def read_lock():
         if len(parts)==3 and len(parts[0])==64: lock[parts[2]]=(parts[0],int(parts[1]))
     return lock
 def main():
-    # small third-party deps some targets need; llvm-project stays unfetched (huge)
-    for dep in ['zstd','dyld']:
+    # third-party deps: llvm 15/21 sparse pins fix metal-llvm/llvm-*/dyld targets
+    for dep in ['zstd','dyld','AvailabilityVersions','llvm-project-15','llvm-project-21']:
         code,out=run([sys.executable,'third_party/fetch',dep])
         print('fetch',dep,code)
     report={'doctor_before':doctor()[1],'targets':[],'made_on_mac_tests':[]}
@@ -36,6 +36,7 @@ def main():
     names=[n for n,t in table.items() if 'x86_64' in str(t.get('arch','')) and not t.get('needs')]
     only=os.environ.get('PTECH_TARGETS','').split()
     if only: names=[n for n in names if n in only]
+    names.sort(key=lambda n: n!='metal-llvm')
     for n in names:
         code,out=run([sys.executable,'release/build/build',n])
         outs=[]; match=True; declared=table[n].get('outputs',[])
@@ -55,6 +56,13 @@ def main():
             status='failed'
         report['targets'].append({'name':n,'exit':code,'status':status,'outputs':outs,'log_tail':out})
         print(n,status,code,len(outs))
+        if n=='metal-llvm' and status.startswith('compiled'):
+            import shutil
+            dst=TOP/'store/artifacts/metal-llvm-15.0.7-1071611f/payload'
+            dst.parent.mkdir(parents=True,exist_ok=True)
+            if dst.exists(): shutil.rmtree(dst)
+            shutil.copytree(TOP/'build/metal-llvm/payload',dst)
+            print('placed metal-llvm payload into store for live-text')
     for test in ['release/tests/test_make_on_mac.py','release/tests/test_qemu_reference.py']:
         code,out=run([sys.executable,'-m','unittest','-v',test.replace('/','.').removesuffix('.py')])
         report['made_on_mac_tests'].append({'test':test,'exit':code,'log_tail':out})
