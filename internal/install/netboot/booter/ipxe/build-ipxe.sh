@@ -20,7 +20,7 @@ ELFH=ebfb1791bae850a20dbd4ede3908365d63a38c3677f89397d36ea5a706ec6f4a
 command -v x86_64-elf-gcc >/dev/null || { echo "x86_64-elf-gcc missing: brew install x86_64-elf-gcc"; exit 1; }
 [ -d "$SRC/.git" ] || git clone --quiet --depth 1 --branch "$TAG" https://github.com/ipxe/ipxe.git "$SRC"
 [ "$(git -C "$SRC" rev-parse HEAD)" = "$COMMIT" ] || { echo "$SRC is not iPXE $TAG ($COMMIT)"; exit 1; }
-[ -f "$HI/elf.h" ] || { mkdir -p "$HI"; curl -fsSL -o "$HI/elf.h" "https://git.musl-libc.org/cgit/musl/plain/include/elf.h?h=v1.2.5"; }
+[ -f "$HI/elf.h" ] || { mkdir -p "$HI"; curl -fsSL --retry 5 --retry-delay 5 --connect-timeout 15 -o "$HI/elf.h" "https://git.musl-libc.org/cgit/musl/plain/include/elf.h?h=v1.2.5"; }
 [ "$(shasum -a 256 "$HI/elf.h" | cut -d' ' -f1)" = "$ELFH" ] || { echo "$HI/elf.h is not musl v1.2.5's"; exit 1; }
 TS=$(git -C "$SRC" log -1 --format=%ct "$COMMIT"); BID=$(printf '%d' "0x$(echo $COMMIT | cut -c1-8)")
 git -C "$SRC" checkout -q -- . && git -C "$SRC" apply "$HERE/quiet-banner.patch"
