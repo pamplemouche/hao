@@ -49,8 +49,17 @@ def seal_metal_llvm(report):
     new=out.strip().splitlines()[-1].strip() if out.strip() else ''
     if code==0 and len(new)==64:
         row=TOP/'release/inputs/common/metal_llvm'
-        old=row.read_text()
-        row.write_text(old.replace(old.split()[0],new,1))
+        # Row file = comment line(s) + one 'SHA256 PATH' line. Replace only
+        # the hash on the data line: replacing the first token overall hits
+        # the '#' of the comment and breaks lock.py parsing for every
+        # following target (run #5: live-text + runtime-helpers).
+        lines=[]
+        for line in row.read_text().splitlines():
+            parts=line.split()
+            if parts and not line.lstrip().startswith('#') and len(parts)>=2:
+                line=new+' '+' '.join(parts[1:])
+            lines.append(line)
+        row.write_text('\n'.join(lines)+'\n')
         report.setdefault('resealed_rows',[]).append({'row':'metal_llvm','sha256':new,'note':'CI-compiled payload differs from pin; resealed in checkout only'})
         print('resealed metal_llvm row to CI payload',new)
 def main():
