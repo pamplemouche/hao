@@ -129,7 +129,7 @@ class OptionalBlockersRemoved(unittest.TestCase):
                     "user_template_golden_gate"):
             self.assertNotIn(row, r["blockers"], row)
         self.assertEqual(len(r["optional"]), 7)
-        self.assertFalse(r["buildable"])  # 71 non prouvées, pas de promesse
+        self.assertFalse(r["buildable"])  # 60 non prouvées, pas de promesse
     def test_license_checkout_sha_is_pin(self):
         rel, pin = d.CHECKOUT_SOURCES["efi_record_license"]
         self.assertEqual(d.sha256(os.path.join(ROOT, rel)), pin)
@@ -146,7 +146,7 @@ class Rows71Audit(unittest.TestCase):
         self.assertIn("needs=hao-runtime", r["rows"]["codeid_carrier"]["detail"])
         self.assertIn("codeid_carrier", r["unproven"])
         self.assertNotIn("codeid_carrier", r["blockers"])
-        self.assertEqual(len(r["unproven"]), 71)
+        self.assertEqual(len(r["unproven"]), 60)  # 71 - 11 producer-linux-proven
     def test_all_downloadable_recognisable_in_cache(self):
         pins = d.load_download_pins(ROOT)
         self.assertEqual(len(pins), 23)
@@ -155,3 +155,26 @@ class Rows71Audit(unittest.TestCase):
                 open(os.path.join(t, os.path.basename(pin["path"])), "wb").write(b"x")
             found, _ = d.scan_cache(t, pins)
             self.assertTrue(set(pins) <= set(found))
+
+
+class LinuxProven20261221(unittest.TestCase):
+    def test_eleven_producers_proven_linux_inputs_still_needed(self):
+        r = d.diagnose(ROOT, runtime="beta1")
+        proven = {n for n, e in r["rows"].items()
+                  if e["status"] == "producer-linux-proven"}
+        self.assertEqual(proven, set(d.LINUX_PROVEN))
+        self.assertEqual(len(proven), 11)
+        self.assertFalse(proven & set(r["unproven"]))
+        self.assertFalse(r["buildable"])  # inputs réels + 60 non prouvées
+        for n in proven:
+            self.assertIn("inputs à fournir", r["rows"][n]["detail"], n)
+    def test_seventeen_mac_only_exact(self):
+        r = d.diagnose(ROOT, runtime="beta1")
+        mac = {n for n, e in r["rows"].items()
+               if e["status"] in ("made-on-mac", "producer-in-checkout")}
+        self.assertEqual(mac, set(d.MAC_ONLY))
+        self.assertEqual(len(mac), 17)
+        self.assertIn("hdiutil", r["rows"]["golden_gate_installer_art"]["detail"])
+        self.assertIn("codesign", r["rows"]["tahoe_native_donors"]["detail"])
+        self.assertIn("ld64", r["rows"]["shared_cache_witness_template"]["detail"])
+        self.assertIn("ditto", r["rows"]["oclp_hardware"]["detail"])
