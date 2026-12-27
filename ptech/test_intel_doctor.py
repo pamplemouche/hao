@@ -178,3 +178,17 @@ class LinuxProven20261221(unittest.TestCase):
         self.assertIn("codesign", r["rows"]["tahoe_native_donors"]["detail"])
         self.assertIn("ld64", r["rows"]["shared_cache_witness_template"]["detail"])
         self.assertIn("ditto", r["rows"]["oclp_hardware"]["detail"])
+
+class ProducerAliases(unittest.TestCase):
+    def test_moved_producers_resolve(self):
+        for producer in (
+            "the hao app (work/metallib): the shader_repair worker",
+            "the hao app (work/quad): the quad_runtime worker",
+            "src/kernel/foundation/kernel-foundation kernel",
+            "src/metal/live-text/live-text inputs",
+        ):
+            self.assertTrue(d.producer_exists(ROOT, producer), producer)
+
+    def test_unknown_producer_still_warns(self):
+        self.assertFalse(d.producer_exists(ROOT, "src/nowhere/tool run"))
+        self.assertFalse(d.producer_exists(ROOT, ""))

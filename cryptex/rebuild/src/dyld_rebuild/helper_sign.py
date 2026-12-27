@@ -9,7 +9,15 @@ from .exports import require
 
 def sign(binary, identifier):
     binary = Path(binary)
-    subprocess.run(['codesign', '--remove-signature', str(binary)], check=True)
+    # Strip while LC_CODE_SIGNATURE is still present, never after
+    # `codesign --remove-signature`: removing the signature first leaves its
+    # blob space as slack inside __LINKEDIT, and Apple's strip (the xcrun one
+    # a CI runner without HAO_LLVM_TOOLCHAIN gets; llvm-strip tolerates the
+    # slack, which is why this only failed there) then refuses the x86_64
+    # slice: "file not in an order that can be processed (link edit
+    # information does not fill the __LINKEDIT segment)". Strip invalidates /
+    # drops the old signature itself, and the final `codesign --force` below
+    # replaces whatever remains, so no separate removal step is needed.
     from .compilers import tool
     subprocess.run([tool('strip'), '-S', '-x', str(binary)], check=True)
     raw = bytearray(binary.read_bytes())

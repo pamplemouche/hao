@@ -243,9 +243,29 @@ def recompilable_rows(root, classes=None):
             out[row] = name
     return out
 
+# Producer strings in release/inputs/*.json still name the pre-restructure
+# layout (src/…, work/…); the code moved, it was not deleted (verified
+# 2026-12-26). Resolve those aliases to the real locations instead of
+# reporting a false "producer absent". A missing alias target still warns.
+PRODUCER_ALIASES = (
+    ("work/metallib", "producers/metal/repair/shaderrepair.go"),
+    ("work/quad", "producers/metal/quad/quad.go"),
+    ("src/kernel/foundation", "producers/kernel/producer.go"),
+    ("src/metal/live-text", "metal/live-text/live-text"),
+    ("src/cache/metallib/profiles/hello-golden-gate.txt",
+     "metal/shaders/metallib/profiles/hello-golden-gate.txt"),
+    ("src/cache/metallib/profiles/metallib-repairs-golden-gate.txt",
+     "metal/shaders/metallib/profiles/metallib-repairs-golden-gate.txt"),
+)
+
 def producer_exists(root, producer):
-    first = (producer or "").split()[0] if producer else ""
-    return bool(first) and os.path.exists(os.path.join(root, first))
+    producer = producer or ""
+    first = producer.split()[0] if producer else ""
+    if first and os.path.exists(os.path.join(root, first)):
+        return True
+    return any(old in producer
+               and os.path.exists(os.path.join(root, new))
+               for old, new in PRODUCER_ALIASES)
 
 def diagnose(root, cache=None, verify=False, runtime="pin"):
     classes = load_classes(root)
